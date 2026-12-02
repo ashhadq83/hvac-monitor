@@ -6,6 +6,7 @@ import json
 import os
 import threading
 import time
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,7 +30,55 @@ def load_env():
                     os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
+def _fetch_osm_places():
+    """Fetch HVAC/plumber businesses in Calgary using the free OpenStreetMap Overpass API."""
+    # Query looks for nodes/ways tagged as HVAC or plumber within Calgary's boundary
+    overpass_query = """
+    [out:json][timeout:25];
+    area[name="Calgary"]->.searchArea;
+    (
+      node["craft"="hvac"](area.searchArea);
+      way["craft"="hvac"](area.searchArea);
+      node["craft"="plumber"](area.searchArea);
+      way["craft"="plumber"](area.searchArea);
+    );
+    out center;
+    """
+    
+    url = "https://overpass-api.de/api/interpreter"
+    data = urllib.parse.urlencode({'data': overpass_query}).encode('utf-8')
+    
+    try:
+        req = urllib.request.Request(url, data=data)
+        with urllib.request.urlopen(req, timeout=15) as r:
+            result = json.loads(r.read().decode())
+            
+            techs = []
+            for element in result.get("elements", []):
+                tags = element.get("tags", {})
+                # OSM phone tags are sometimes 'phone' or 'contact:phone'
+                phone = tags.get("phone") or tags.get("contact:phone") or "Phone not listed"
+                
+                techs.append({
+                    "id": str(element.get("id")),
+                    "name": tags.get("name", "Unknown HVAC"),
+                    "phone": phone,
+                    "specialties": ["heating_cooling", "airflow", "motor_fan"], # General assumption
+                    "note": f"{tags.get('addr:housenumber', '')} {tags.get('addr:street', '')}".strip() or "Calgary, AB"
+                })
+            return techs[:10] # Limit to 10 results to keep UI clean
+    except Exception as e:
+        print(f"OSM Overpass API error: {e}")
+        return None
+
+
 def load_technicians():
+    # 1. Try OpenStreetMap first (Free, No API Key)
+    live_techs = _fetch_osm_places()
+    if live_techs:
+        return live_techs
+    
+    # 2. Fallback to local JSON
     try:
         with open(os.path.join(HERE, "technicians.json")) as f:
             return json.load(f)
