@@ -1,8 +1,35 @@
 [
-  {"id": "t1", "name": "DEMO: AirFlow Pros HVAC", "phone": "403-555-0101",
-   "specialties": ["airflow"], "note": "Filters, ducts and vents (demo contact, replace with a real local business)"},
-  {"id": "t2", "name": "DEMO: Comfort Temp Services", "phone": "403-555-0102",
-   "specialties": ["heating_cooling"], "note": "Furnaces, air conditioners, refrigerant (demo contact, replace with a real local business)"},
-  {"id": "t3", "name": "DEMO: Motor and Fan Repair Co.", "phone": "403-555-0103",
-   "specialties": ["motor_fan"], "note": "Fan motors, bearings, mounts (demo contact, replace with a real local business)"}
+  {
+    "id": "2889418084",
+    "name": "Pete the Plumber",
+    "phone": "+1-403-257-1766",
+    "website": "https://www.petetheplumber.com/",
+    "specialties": ["airflow", "heating_cooling"],
+    "note": "4550 112 Avenue SE, Calgary, T2C 2K2"
+  },
+  {
+    "id": "290090014",
+    "name": "Movin' Air Heating & Air Conditioning Ltd.",
+    "phone": "+1-403-225-6082",
+    "email": "info@movinair.com",
+    "website": "http://www.movinair.com/",
+    "specialties": ["heating_cooling", "motor_fan"],
+    "note": "6323 35 Street SE, Calgary, T2C 1N1"
+  },
+  {
+    "id": "12092824136",
+    "name": "Airstream Industries Ltd.",
+    "phone": "Phone not listed",
+    "website": "",
+    "specialties": ["motor_fan"],
+    "note": "Calgary, AB"
+  },
+  {
+    "id": "12009452819",
+    "name": "ProStar Plumbing & Heating",
+    "phone": "+1 403-250-7232",
+    "website": "https://prostarplumbing.ca/",
+    "specialties": ["airflow", "heating_cooling"],
+    "note": "1620 Summer Street SW, Calgary, T3C 2J6"
+  }
 ]

@@ -33,7 +33,7 @@ def load_env():
 def _fetch_osm_places():
     """Fetch HVAC/plumber businesses in Calgary using the free OpenStreetMap Overpass API."""
     overpass_query = """
-    [out:json][timeout:25];
+    [out:json][timeout:5];
     area[name="Calgary"]->.searchArea;
     (
       node["craft"="hvac"](area.searchArea);
@@ -44,7 +44,8 @@ def _fetch_osm_places():
     out center;
     """
     
-    url = "https://overpass.private.coffee/api/interpreter"
+    # Using the German server which is usually faster
+    url = "https://overpass-api.de/api/interpreter"
     data = urllib.parse.urlencode({'data': overpass_query}).encode('utf-8')
     
     try:
@@ -56,7 +57,8 @@ def _fetch_osm_places():
                 "Content-Type": "application/x-www-form-urlencoded"
             }
         )
-        with urllib.request.urlopen(req, timeout=15) as r:
+        # Changed timeout to 5 seconds
+        with urllib.request.urlopen(req, timeout=5) as r:
             result = json.loads(r.read().decode())
             
             techs = []
@@ -81,12 +83,12 @@ def _fetch_osm_places():
                     "id": str(element.get("id")),
                     "name": tags.get("name", "Unknown HVAC/Plumber"),
                     "phone": phone,
-                    "email": email,        # New field!
-                    "website": website,    # New field!
+                    "email": email,
+                    "website": website,
                     "specialties": ["heating_cooling", "airflow", "motor_fan"], 
                     "note": address or "Calgary, AB"
                 })
-            return techs[:10] # Limit to 10 results
+            return techs[:10]
     except Exception as e:
         print(f"OSM Overpass API error: {e}")
         return None
