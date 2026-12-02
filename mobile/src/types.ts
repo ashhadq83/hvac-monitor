@@ -4,6 +4,8 @@ export interface Technician {
   id: string;
   name: string;
   phone: string;
+  email?: string;    // <-- Add this
+  website?: string;  // <-- Add this
   specialties: string[];
   note?: string;
 }

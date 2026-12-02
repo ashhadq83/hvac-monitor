@@ -36,6 +36,17 @@ export function callNumber(phone: string): void {
   Linking.openURL(`tel:${phone.replace(/[^0-9+]/g, "")}`);
 }
 
+// Added helper for website
+export function openWebsite(url: string): void {
+  const formattedUrl = url.startsWith("http") ? url : `https://${url}`;
+  Linking.openURL(formattedUrl);
+}
+
+// Added helper for email
+export function sendEmail(email: string): void {
+  Linking.openURL(`mailto:${email}`);
+}
+
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -47,6 +58,7 @@ const initials = (name: string) =>
 export default function TechnicianCard({ technician, highlight }: Props) {
   const t = technician as Technician & Extra;
   const specialties = t.specialties ?? [];
+  const hasPhone = t.phone && t.phone !== "Phone not listed";
 
   return (
     <View style={[styles.box, highlight ? styles.highlight : null]}>
@@ -121,16 +133,65 @@ export default function TechnicianCard({ technician, highlight }: Props) {
 
       {t.note ? <Text style={styles.note}>{t.note}</Text> : null}
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => callNumber(t.phone)}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel={`Call ${t.name}`}
-      >
-        <Icon name="phone" size={16} color={THEME.onAccent} />
-        <Text style={styles.buttonText}>Call {t.phone}</Text>
-      </TouchableOpacity>
+      {/* BUTTON ROW */}
+      <View style={styles.buttonRow}>
+        {/* CALL BUTTON (Only shows if a real number exists) */}
+        {hasPhone && (
+          <TouchableOpacity
+            style={[styles.button, styles.buttonHalf]}
+            onPress={() => callNumber(t.phone)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`Call ${t.name}`}
+          >
+            <Icon name="phone" size={16} color={THEME.onAccent} />
+            <Text style={styles.buttonText}>Call</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* WEBSITE BUTTON */}
+        {t.website && (
+          <TouchableOpacity
+            style={[
+              styles.button,
+              styles.buttonHalf,
+              hasPhone ? styles.buttonSecondary : null,
+            ]}
+            onPress={() => openWebsite(t.website!)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`Visit ${t.name} website`}
+          >
+            <Icon
+              name="grid"
+              size={16}
+              color={hasPhone ? THEME.accent : THEME.onAccent}
+            />
+            <Text
+              style={[
+                styles.buttonText,
+                hasPhone ? styles.buttonTextSecondary : null,
+              ]}
+            >
+              Website
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {/* EMAIL BUTTON */}
+        {t.email && (
+          <TouchableOpacity
+            style={[styles.button, styles.buttonFull]}
+            onPress={() => sendEmail(t.email!)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`Email ${t.name}`}
+          >
+            <Icon name="user" size={16} color={THEME.onAccent} />
+            <Text style={styles.buttonText}>Email</Text>
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }
@@ -208,20 +269,44 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
     lineHeight: 19,
   },
+
+  // UPDATED STYLES FOR BUTTONS
+  buttonRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: SPACING.sm,
+    marginTop: SPACING.lg,
+  },
   button: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: THEME.accent,
     borderRadius: RADII.pill,
-    paddingVertical: SPACING.lg,
-    marginTop: SPACING.lg,
+    paddingVertical: SPACING.md, // Slightly smaller than before to fit side-by-side
     ...SHADOWS.glow,
+  },
+  buttonHalf: {
+    flex: 1, // Takes up 50% minus gap
+  },
+  buttonFull: {
+    width: "100%",
+    marginTop: SPACING.xs,
+  },
+  buttonSecondary: {
+    backgroundColor: THEME.panel,
+    borderWidth: 1,
+    borderColor: THEME.accent,
+    shadowOpacity: 0, // Remove glow for secondary button
+    elevation: 0,
   },
   buttonText: {
     color: THEME.onAccent,
-    fontSize: FONT_SIZES.body + 1,
+    fontSize: FONT_SIZES.body,
     fontWeight: "600",
     marginLeft: SPACING.sm,
+  },
+  buttonTextSecondary: {
+    color: THEME.accent,
   },
 });

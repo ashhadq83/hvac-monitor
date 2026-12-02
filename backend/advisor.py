@@ -32,7 +32,6 @@ def load_env():
 
 def _fetch_osm_places():
     """Fetch HVAC/plumber businesses in Calgary using the free OpenStreetMap Overpass API."""
-    # Query looks for nodes/ways tagged as HVAC or plumber within Calgary's boundary
     overpass_query = """
     [out:json][timeout:25];
     area[name="Calgary"]->.searchArea;
@@ -45,28 +44,49 @@ def _fetch_osm_places():
     out center;
     """
     
-    url = "https://overpass-api.de/api/interpreter"
+    url = "https://overpass.private.coffee/api/interpreter"
     data = urllib.parse.urlencode({'data': overpass_query}).encode('utf-8')
     
     try:
-        req = urllib.request.Request(url, data=data)
+        req = urllib.request.Request(
+            url, 
+            data=data,
+            headers={
+                "User-Agent": "HVAC-Monitor-Prototype/1.0 (student project)",
+                "Content-Type": "application/x-www-form-urlencoded"
+            }
+        )
         with urllib.request.urlopen(req, timeout=15) as r:
             result = json.loads(r.read().decode())
             
             techs = []
             for element in result.get("elements", []):
                 tags = element.get("tags", {})
-                # OSM phone tags are sometimes 'phone' or 'contact:phone'
-                phone = tags.get("phone") or tags.get("contact:phone") or "Phone not listed"
                 
+                # Extract contact info, handling variations (phone vs contact:phone)
+                phone = tags.get("phone") or tags.get("contact:phone") or "Phone not listed"
+                email = tags.get("email") or tags.get("contact:email") or ""
+                website = tags.get("website") or tags.get("contact:website") or ""
+                
+                # Build a proper address string
+                addr_parts = [
+                    tags.get("addr:housenumber", ""),
+                    tags.get("addr:street", ""),
+                    tags.get("addr:city", "Calgary"),
+                    tags.get("addr:postcode", "")
+                ]
+                address = " ".join(filter(None, addr_parts)).strip()
+
                 techs.append({
                     "id": str(element.get("id")),
-                    "name": tags.get("name", "Unknown HVAC"),
+                    "name": tags.get("name", "Unknown HVAC/Plumber"),
                     "phone": phone,
-                    "specialties": ["heating_cooling", "airflow", "motor_fan"], # General assumption
-                    "note": f"{tags.get('addr:housenumber', '')} {tags.get('addr:street', '')}".strip() or "Calgary, AB"
+                    "email": email,        # New field!
+                    "website": website,    # New field!
+                    "specialties": ["heating_cooling", "airflow", "motor_fan"], 
+                    "note": address or "Calgary, AB"
                 })
-            return techs[:10] # Limit to 10 results to keep UI clean
+            return techs[:10] # Limit to 10 results
     except Exception as e:
         print(f"OSM Overpass API error: {e}")
         return None
