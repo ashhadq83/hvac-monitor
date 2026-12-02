@@ -3,6 +3,12 @@ import random
 import time
 from sim import SIMULATE, SIM
 
+# VCC (+) -> 3V3
+
+# DATA (OUT) -> GPIO 4 (Physical Pin 7)
+
+# GND (-) -> GND
+
 try:
     import board
     import adafruit_dht

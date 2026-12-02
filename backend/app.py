@@ -98,33 +98,67 @@ PAGE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HVAC Health Monitor</title>
 <style>
-body{font-family:Arial,sans-serif;background:#0b1a2e;color:#fff;margin:0;
-     padding:20px;text-align:center}
-h1{margin:0 0 4px}
-.sub{color:#8fb3c9;margin-bottom:20px}
-.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
-.card{width:220px;padding:18px;border-radius:14px;background:#14284a;
-      border:3px solid #00cc77}
-.card.WARNING{border-color:#ffb020;background:#2b2108}
-.card.CRITICAL{border-color:#ff3b3b;background:#2e0b0b}
-.label{font-size:13px;color:#9fb6c9;letter-spacing:1px}
-.value{font-size:34px;font-weight:bold;margin:10px 0}
-.status{font-weight:bold}
-#banner{margin:24px auto 0;max-width:760px;padding:16px;border-radius:10px;
-        font-size:18px;background:#0a8f55}
-#banner.WARNING{background:#c98a00}
-#banner.CRITICAL{background:#d62d2d}
-#advice{display:none;margin:18px auto 0;max-width:760px;padding:18px;text-align:left;
-        border-radius:12px;background:#14284a;border:2px solid #13a8b8}
-#advice h2{margin:0 0 6px;font-size:22px}
-#advice .src{font-size:12px;color:#8fb3c9;margin-bottom:10px}
-#advice ul{margin:8px 0 12px 20px;padding:0}
-#contact{background:#0b1a2e;border-radius:10px;padding:12px;margin-top:10px}
-#contact .name{font-size:20px;font-weight:bold}
-#contact .phone{font-size:26px;font-weight:bold;color:#7fdce6}
+:root{
+  --bg1:#F4F7FB; --bg2:#E6ECF5; --panel:#FFFFFF; --text:#12233D; --muted:#8A97AB;
+  --accent:#1E90F0; --accent-dark:#1573D6; --accent-light:#4DB3FF; --tint:#E8F3FD;
+  --ok:#12B76A; --ok-soft:#E3F6EC; --warn:#F5A623; --warn-soft:#FEF3DC;
+  --crit:#E5484D; --crit-soft:#FCE6E7;
+  --shadow:0 8px 20px rgba(91,123,166,.14); --glow:0 8px 16px rgba(30,144,240,.35);
+}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+     background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;
+     color:var(--text);margin:0;padding:28px 16px 48px;min-height:100vh}
+.wrap{max-width:880px;margin:0 auto}
+h1{margin:0;font-size:30px;font-weight:600}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 22px}
+
+/* hero banner (blue when healthy, alert color otherwise) */
+#banner{--c:var(--accent);display:flex;align-items:center;gap:14px;
+        padding:16px 20px;border-radius:999px;color:#fff;font-size:16px;font-weight:500;
+        background:linear-gradient(90deg,var(--accent-dark),var(--accent),var(--accent-light));
+        box-shadow:var(--glow);margin-bottom:20px;text-align:left}
+#banner::before{content:"";flex:0 0 40px;height:40px;border-radius:50%;
+        background:radial-gradient(circle,var(--c) 0 7px,#fff 8px)}
+#banner.WARNING{--c:var(--warn);background:var(--warn);box-shadow:0 8px 16px rgba(245,166,35,.35)}
+#banner.CRITICAL{--c:var(--crit);background:var(--crit);box-shadow:0 8px 16px rgba(229,72,77,.35)}
+
+/* status cards */
+.cards{display:flex;flex-wrap:wrap;gap:16px}
+.card{flex:1 1 200px;padding:20px 16px;border-radius:24px;background:var(--panel);
+      box-shadow:var(--shadow);text-align:center}
+.label{font-size:11px;color:var(--muted);letter-spacing:1px;font-weight:500}
+.value{font-size:32px;font-weight:600;margin:14px 0}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;
+        padding:4px 12px;border-radius:999px;color:var(--ok);background:var(--ok-soft)}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.card.WARNING .status{color:var(--warn);background:var(--warn-soft)}
+.card.CRITICAL .status{color:var(--crit);background:var(--crit-soft)}
+
+/* advice card */
+#advice{display:none;margin-top:20px;padding:22px;text-align:left;border-radius:24px;
+        background:var(--panel);box-shadow:var(--shadow)}
+#advice h2{margin:0;font-size:20px;font-weight:600}
+#advice .src{font-size:12px;color:var(--muted);margin:2px 0 12px}
+#a-expl{line-height:1.5;margin-bottom:8px}
+#advice ul{margin:8px 0 12px;padding:0 0 0 20px;line-height:1.5}
+#advice li::marker{color:var(--accent)}
+#a-urg{display:inline-block;background:var(--tint);color:var(--accent-dark);font-size:13px;
+       font-weight:600;padding:8px 16px;border-radius:999px}
+#a-urg:empty{display:none}
+#contact{background:var(--tint);border-radius:20px;padding:16px;margin-top:20px}
+#contact .label{margin-bottom:6px}
+#contact .name{font-size:18px;font-weight:600}
+#contact .phone{display:inline-block;font-size:20px;font-weight:600;color:#fff;
+        background:var(--accent);border-radius:999px;padding:10px 22px;margin:10px 0;
+        box-shadow:var(--glow)}
+#contact .phone:empty{display:none}
+#t-note{color:var(--muted);font-size:13px}
 </style></head><body>
+<div class="wrap">
 <h1>HVAC Health Monitor</h1>
 <div class="sub">Real-time smart system diagnostics</div>
+<div id="banner">Connecting...</div>
 <div class="cards">
   <div class="card" id="c-pressure"><div class="label">AIRFLOW (PRESSURE)</div>
     <div class="value" id="v-pressure">--</div>
@@ -136,7 +170,6 @@ h1{margin:0 0 4px}
     <div class="value" id="v-vib">--</div>
     <div class="status" id="s-vib">--</div></div>
 </div>
-<div id="banner">Connecting...</div>
 <div id="advice">
   <h2 id="a-head"></h2>
   <div class="src" id="a-src"></div>
@@ -149,6 +182,7 @@ h1{margin:0 0 4px}
     <div class="phone" id="t-phone"></div>
     <div id="t-note"></div>
   </div>
+</div>
 </div>
 <script>
 function setCard(name, text, status) {
